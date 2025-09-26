@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love You - Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        label {
+            font-weight: bold;
+            color: #555;
+            text-align: left;
+        }
+        input[type="text"], input[type="password"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        .message {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border-color: #c3e6cb;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        {% if login %}
+            <h1>Admin Login</h1>
+            {% if error %}<p class="message error">{{ error }}</p>{% endif %}
+            <form action="{{ url_for('admin') }}" method="post">
+                <label for="username">Username:</label>
+                <input type="text" id="username" name="username" required>
+                <label for="password">Password:</label>
+                <input type="password" id="password" name="password" required>
+                <button type="submit">Login</button>
+            </form>
+        {% else %}
+            <h1>Admin Panel</h1>
+            <p>Welcome, Admin!</p>
+
+            <h3>Update Lottery Metadata</h3>
+            <form id="metadataForm">
+                <label for="lotteryName">Lottery Name:</label>
+                <input type="text" id="lotteryName" name="lotteryName" value="{{ results.lottery_name }}">
+                <label for="lotteryDate">Lottery Date:</label>
+                <input type="text" id="lotteryDate" name="lotteryDate" value="{{ results.date }}">
+                <button type="submit">Update Metadata</button>
+            </form>
+
+            <h3 style="margin-top: 20px;">Update Prize Numbers</h3>
+            <p>Enter a single number for First, Second, and Third Prizes. Enter space-separated 4-digit numbers for other prizes.</p>
+            {% for i in range(1, 10) %}
+                <form class="prizeForm">
+                    <label for="prize-{{ i }}">Prize {{ i }} ({{ results['prize_' ~ i] | length }} numbers):</label>
+                    <input type="text" id="prize-{{ i }}" name="prize_numbers" value="{% for num in results['prize_' ~ i] %}{% if i <= 3 and num is iterable %}{{ num[0] }}{% else %}{{ num }}{% endif %}{% if not loop.last %} {% endif %}{% endfor %}">
+                    <input type="hidden" name="prize_index" value="{{ i }}">
+                    <button type="submit">Update</button>
+                </form>
+            {% endfor %}
+
+            <h3 style="margin-top: 20px;">Scrape Live Results</h3>
+            <button id="scrapeBtn">Scrape Live Results</button>
+        {% endif %}
+    </div>
+
+    <script>
+        document.querySelectorAll('.prizeForm').forEach(form => {
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(form);
+                fetch('/update_prize', {
+                    method: 'POST',
+                    body: new URLSearchParams(formData)
+                })
+                .then(response => response.text())
+                .then(data => alert(data));
+            });
+        });
+
+        document.getElementById('metadataForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const formData = new FormData(this);
+            fetch('/update_metadata', {
+                method: 'POST',
+                body: new URLSearchParams(formData)
+            })
+            .then(response => response.text())
+            .then(data => alert(data));
+        });
+
+        document.getElementById('scrapeBtn').addEventListener('click', function() {
+            fetch('/trigger_scrape', {
+                method: 'POST'
+            })
+            .then(response => response.text())
+            .then(data => alert(data))
+            .catch(error => console.error('Error:', error));
+        });
+    </script>
+</body>
+</html>
+

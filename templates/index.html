@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love You</title>
+    <meta http-equiv="refresh" content="3">
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #F8F9FA;
+            color: #333333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+        }
+        .results-container {
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+        }
+        .header {
+            background-color: #007BFF;
+            color: #FFFFFF;
+            padding: 20px 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        h1 {
+            margin: 0;
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        .date {
+            margin: 5px 0 0;
+            font-size: 1.4em;
+            color: #FFD700;
+        }
+        .prize-section {
+            background-color: #FFFFFF;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border: 2px solid #007BFF;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .prize-section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+        }
+        .prize-section h3 {
+            color: #007BFF;
+            margin: 0;
+            font-size: 1.8em;
+        }
+        .prize-numbers {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 12px;
+            list-style-type: none;
+            padding: 12px 0 0 0;
+            margin: 0;
+        }
+        .prize-numbers li {
+            background-color: #28A745;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.8em;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+        .prize-numbers li:hover {
+            background-color: #218838;
+            transform: scale(1.05);
+        }
+        .prize-1 li {
+            background-color: #DC3545;
+            font-size: 2.5em;
+            letter-spacing: 2px;
+        }
+        .prize-1 li:hover {
+            background-color: #C82333;
+            transform: scale(1.05);
+        }
+        .place-name {
+            display: block;
+            font-size: 0.6em;
+            font-weight: normal;
+            margin-top: 5px;
+            opacity: 0.8;
+            color: #FFFFFF;
+        }
+    </style>
+</head>
+<body>
+    <div class="results-container">
+        <div class="header">
+            <h1 id="lotteryName">{{ results.lottery_name }}</h1>
+            <p class="date">Date: {{ results.date }}</p>
+        </div>
+        <div id="resultsDisplay">
+            {% set prize_names = {
+                '1': 'FIRST PRIZE ( ₹1,00,00,000)',
+                '2': 'SECOND PRIZE (₹ 30,00,000 )',
+                '3': 'THIRD PRIZE (₹5,00,000 )',
+                '4': 'FOURTH PRIZE ( ₹5,000 )',
+                '5': 'FIFTH PRIZE (₹ 2,000 )',
+                '6': 'SIXTH PRIZE ( ₹1,000 )',
+                '7': 'SEVENTH PRIZE (₹500)',
+                '8': 'EIGHTH PRIZE (₹200)',
+                '9': 'NINTH PRIZE (₹100)'
+            } %}
+            {% for i in range(1, 10) %}
+                {% if results['prize_' ~ i] %}
+                <div class="prize-section">
+                    <h3>
+                        {{ prize_names[i|string] }}
+                    </h3>
+                    <ul class="prize-numbers prize-{{ i }}">
+                        {% for item in results['prize_' ~ i] %}
+                            <li>
+                                {% if i <= 3 and item is iterable and item is not string %}
+                                    {{ item[0] }}
+                                    <span class="place-name">{{ item[1] }}</span>
+                                {% else %}
+                                    {{ item }}
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
+
